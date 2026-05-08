@@ -1,4 +1,4 @@
-import {
+﻿import {
   Component,
   OnInit,
   OnDestroy,
@@ -12,11 +12,11 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReportsAuditService } from '@features/reports-audit/services/reports-audit.service';
 import {
-  DashboardCompleto,
-  AuditoriaDashboardItem,
-  AuditoriasPagedResponse
+  DashboardCompleto
 } from '@core/models/audit/dashboard.interface';
+import { BeneficiaryListItem } from '@core/models/beneficiary/beneficiary-list-item.interface';
 import { Chart, registerables } from 'chart.js';
+import * as XLSX from 'xlsx';
 
 Chart.register(...registerables);
 
@@ -29,31 +29,34 @@ Chart.register(...registerables);
 })
 export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  @ViewChild('barChartCanvas') barChartCanvas!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('pieChartCanvas') pieChartCanvas!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('lineChartCanvas') lineChartCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('barChartCanvas')   barChartCanvas!:   ElementRef<HTMLCanvasElement>;
+  @ViewChild('pieChartCanvas')   pieChartCanvas!:   ElementRef<HTMLCanvasElement>;
+  @ViewChild('lineChartCanvas')  lineChartCanvas!:  ElementRef<HTMLCanvasElement>;
+  @ViewChild('radarChartCanvas') radarChartCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('visualContent')    visualContent!:    ElementRef<HTMLDivElement>;
 
-  // Estado general
+  // â”€â”€ Estado general â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   isLoading = true;
   errorMessage = '';
 
-  // Datos del dashboard
+  // â”€â”€ Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   dashboard: DashboardCompleto | null = null;
 
-  // Auditorías
-  auditorias: AuditoriaDashboardItem[] = [];
-  auditPage = 1;
-  auditPageSize = 10;
-  auditTotal = 0;
-  auditTotalPages = 0;
-  isLoadingAudit = false;
+  // â”€â”€ Beneficiarios (reporte consolidado) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  beneficiaries: BeneficiaryListItem[] = [];
+  isLoadingBenef = false;
+  benefPage = 1;
+  benefPageSize = 20;
+  benefTotal = 0;
+  benefTotalPages = 0;
 
-  // Gráficos
-  private barChart: Chart | null = null;
-  private pieChart: Chart | null = null;
-  private lineChart: Chart | null = null;
+  // â”€â”€ GrÃ¡ficos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  private barChart:   Chart | null = null;
+  private pieChart:   Chart | null = null;
+  private lineChart:  Chart | null = null;
+  private radarChart: Chart | null = null;
 
-  // Vista activa
+  // â”€â”€ Vista activa â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   activeView: 'visual' | 'consolidado' = 'visual';
 
   private isBrowser: boolean;
@@ -67,18 +70,15 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadDashboard();
-    this.loadAuditorias();
   }
 
-  ngAfterViewInit(): void {
-    // los gráficos se crean cuando llegan los datos
-  }
+  ngAfterViewInit(): void {}
 
   ngOnDestroy(): void {
     this.destroyCharts();
   }
 
-  // ── Carga de datos ──────────────────────────────────────────────────────
+  // â”€â”€ Carga de datos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   async loadDashboard(): Promise<void> {
     this.isLoading = true;
@@ -98,36 +98,35 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  async loadAuditorias(): Promise<void> {
-    this.isLoadingAudit = true;
+  async loadBeneficiaries(page: number = 1): Promise<void> {
+    this.isLoadingBenef = true;
     try {
-      const res = await this.reportsService.getAuditorias(this.auditPage, this.auditPageSize);
+      const res = await this.reportsService.getBeneficiariesPaged(page, this.benefPageSize);
       if (res.success && res.data) {
-        const data: AuditoriasPagedResponse = res.data;
-        this.auditorias = data.items;
-        this.auditTotal = data.totalRegistros;
-        this.auditTotalPages = data.totalPaginas;
+        this.beneficiaries    = res.data.items;
+        this.benefTotal       = res.data.totalCount;
+        this.benefTotalPages  = res.data.totalPages;
+        this.benefPage        = page;
       }
     } catch {
-      // silencioso – la tabla se queda vacía
+      this.beneficiaries = [];
     } finally {
-      this.isLoadingAudit = false;
+      this.isLoadingBenef = false;
     }
   }
 
-  // ── Paginación de auditorías ────────────────────────────────────────────
+  // â”€â”€ PaginaciÃ³n beneficiarios â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-  goToAuditPage(page: number): void {
-    if (page < 1 || page > this.auditTotalPages) return;
-    this.auditPage = page;
-    this.loadAuditorias();
+  goToBenefPage(page: number): void {
+    if (page < 1 || page > this.benefTotalPages) return;
+    this.loadBeneficiaries(page);
   }
 
-  get auditPages(): number[] {
-    return Array.from({ length: this.auditTotalPages }, (_, i) => i + 1);
+  get benefPages(): number[] {
+    return Array.from({ length: this.benefTotalPages }, (_, i) => i + 1);
   }
 
-  // ── Construcción de gráficos ────────────────────────────────────────────
+  // â”€â”€ ConstrucciÃ³n de grÃ¡ficos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   private buildCharts(): void {
     if (!this.dashboard) return;
@@ -135,6 +134,7 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     this.buildBarChart();
     this.buildPieChart();
     this.buildLineChart();
+    this.buildRadarChart();
   }
 
   private buildBarChart(): void {
@@ -145,9 +145,12 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
       data: {
         labels: data.map(d => this.shortLabel(d.tipoDiscapacidad)),
         datasets: [{
+          label: 'Beneficiarios',
           data: data.map(d => d.cantidad),
-          backgroundColor: '#22c55e',
-          borderRadius: 4,
+          backgroundColor: [
+            '#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#14b8a6','#f97316'
+          ],
+          borderRadius: 6,
           borderSkipped: false
         }]
       },
@@ -167,9 +170,9 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.pieChartCanvas) return;
     const data = this.dashboard!.distribucionRiesgo;
     const colorMap: Record<string, string> = {
-      'Riesgo Alto': '#ef4444',
+      'Riesgo Alto':  '#ef4444',
       'Riesgo Medio': '#f59e0b',
-      'Riesgo Bajo': '#22c55e'
+      'Riesgo Bajo':  '#22c55e'
     };
     this.pieChart = new Chart(this.pieChartCanvas.nativeElement, {
       type: 'pie',
@@ -202,24 +205,81 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
       type: 'line',
       data: {
         labels: data.map(d => this.formatPeriod(d.periodo)),
+        datasets: [
+          {
+            label: 'Atenciones',
+            data: data.map(d => d.cantidad),
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59,130,246,0.08)',
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#3b82f6',
+            pointRadius: 4
+          },
+          {
+            label: 'Acumulado',
+            data: data.map(d => d.acumulado),
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34,197,94,0.05)',
+            tension: 0.4,
+            fill: false,
+            pointBackgroundColor: '#22c55e',
+            pointRadius: 3,
+            borderDash: [4, 4]
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, position: 'top', labels: { font: { size: 12 } } }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#e5e7eb' }, beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  private buildRadarChart(): void {
+    if (!this.radarChartCanvas || !this.dashboard) return;
+    const kpi = this.dashboard.kpIs;
+    this.radarChart = new Chart(this.radarChartCanvas.nativeElement, {
+      type: 'radar',
+      data: {
+        labels: ['PrecisiÃ³n', 'Recall', 'F1-Score', 'Usuarios Activos\n(norm.)', 'Clasif. Hoy\n(norm.)'],
         datasets: [{
-          label: 'Atenciones',
-          data: data.map(d => d.cantidad),
-          borderColor: '#3b82f6',
-          backgroundColor: 'rgba(59,130,246,0.08)',
-          tension: 0.4,
-          fill: true,
-          pointBackgroundColor: '#3b82f6',
-          pointRadius: 4
+          label: 'Modelo IA',
+          data: [
+            kpi.precision * 100,
+            kpi.recall    * 100,
+            kpi.f1Score   * 100,
+            Math.min(kpi.usuariosActivos / 100 * 100, 100),
+            Math.min(kpi.clasificacionesHoy / 50 * 100, 100)
+          ],
+          backgroundColor: 'rgba(37,99,235,0.15)',
+          borderColor: '#2563eb',
+          pointBackgroundColor: '#2563eb',
+          pointRadius: 4,
+          borderWidth: 2
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { display: false } },
-          y: { grid: { color: '#e5e7eb' }, beginAtZero: true }
+          r: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { stepSize: 20, font: { size: 10 } },
+            pointLabels: { font: { size: 11 } },
+            grid: { color: '#e5e7eb' }
+          }
+        },
+        plugins: {
+          legend: { display: false }
         }
       }
     });
@@ -229,19 +289,26 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     this.barChart?.destroy();
     this.pieChart?.destroy();
     this.lineChart?.destroy();
-    this.barChart = null;
-    this.pieChart = null;
-    this.lineChart = null;
+    this.radarChart?.destroy();
+    this.barChart   = null;
+    this.pieChart   = null;
+    this.lineChart  = null;
+    this.radarChart = null;
   }
 
-  // ── Helpers de vista ────────────────────────────────────────────────────
+  // â”€â”€ Cambio de tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   setView(view: 'visual' | 'consolidado'): void {
     this.activeView = view;
     if (view === 'visual' && this.isBrowser) {
       setTimeout(() => this.buildCharts(), 50);
     }
+    if (view === 'consolidado' && this.beneficiaries.length === 0) {
+      this.loadBeneficiaries(1);
+    }
   }
+
+  // â”€â”€ Getters de KPIs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   get totalBeneficiarios(): number {
     return this.dashboard?.distribucionDiscapacidad.reduce((s, d) => s + d.cantidad, 0) ?? 0;
@@ -255,70 +322,106 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.dashboard?.distribucionRiesgo.find(r => r.title === 'Riesgo Medio');
   }
 
-  get registrosCompletos(): number {
-    const kpi = this.dashboard?.kpIs;
-    if (!kpi) return 0;
-    return Math.round(kpi.precision * 100);
+  get riesgoBajo() {
+    return this.dashboard?.distribucionRiesgo.find(r => r.title === 'Riesgo Bajo');
   }
+
+  get registrosCompletos(): number {
+    return Math.round((this.dashboard?.kpIs.precision ?? 0) * 100);
+  }
+
+  // â”€â”€ Totalizados (consolidado) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  get totalAlto():  number { return this.riesgoAlto?.count  ?? 0; }
+  get totalMedio(): number { return this.riesgoMedio?.count ?? 0; }
+  get totalBajo():  number { return this.riesgoBajo?.count  ?? 0; }
+
+  // â”€â”€ Exportar PDF â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  exportPdf(): void {
+    if (!this.isBrowser) return;
+    window.print();
+  }
+
+  // â”€â”€ Exportar Excel (hasta 500 registros) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  async exportExcel(): Promise<void> {
+    let data = this.beneficiaries;
+    try {
+      const res = await this.reportsService.getBeneficiariesPaged(1, 500);
+      if (res.success && res.data) {
+        data = res.data.items;
+      }
+    } catch { /* usar datos ya cargados */ }
+
+    const wsData = data.map(b => ({
+      'ID':               b.idBeneficiario,
+      'Tipo Documento':   b.tipoDocumento,
+      'Nro. Documento':   b.numeroDocumento,
+      'Nombre Completo':  b.nombreCompleto,
+      'Tipo Discapacidad': b.tipoDiscapacidad,
+      'Edad':             b.edad,
+      'Nivel de Riesgo':  b.nivelRiesgo,
+      'Score Modelo':     b.scoreModelo.toFixed(4),
+      'Rango Ingresos':   b.rangoIngresos,
+      'Servicios BÃ¡sicos': b.serviciosBasicos ?? '-'
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(wsData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Beneficiarios');
+    XLSX.writeFile(wb, `reporte-consolidado-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+
+  // â”€â”€ Helpers de estilo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   nivelRiesgoClass(nivel: string): string {
     const n = nivel?.toUpperCase();
-    if (n === 'ALTO') return 'badge-alto';
+    if (n === 'ALTO')  return 'badge-alto';
     if (n === 'MEDIO') return 'badge-medio';
-    if (n === 'BAJO') return 'badge-bajo';
+    if (n === 'BAJO')  return 'badge-bajo';
     return 'badge-default';
-  }
-
-  estadoClass(estado: string): string {
-    const e = estado?.toLowerCase();
-    if (e === 'actualizado') return 'estado-validado';
-    if (e === 'completado') return 'estado-validado';
-    if (e === 'pendiente') return 'estado-pendiente';
-    if (e === 'en proceso') return 'estado-proceso';
-    return 'estado-default';
   }
 
   formatDate(dateStr: string): string {
     if (!dateStr) return '-';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return new Date(dateStr).toLocaleDateString('es-PE', {
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    });
   }
 
   formatTime(dateStr: string): string {
     if (!dateStr) return '-';
-    const d = new Date(dateStr);
-    return d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) + ' hrs';
+    return new Date(dateStr).toLocaleTimeString('es-PE', {
+      hour: '2-digit', minute: '2-digit'
+    }) + ' hrs';
   }
 
   formatReentrenamiento(dateStr: string): string {
     if (!dateStr) return '-';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' });
+    return new Date(dateStr).toLocaleDateString('es-PE', {
+      day: '2-digit', month: 'short'
+    });
   }
 
   private shortLabel(label: string): string {
     const map: Record<string, string> = {
-      'Física o motora': 'Motora',
-      'Mental o psicosocial': 'Psicosocial',
-      'Auditiva': 'Auditiva',
-      'Visual': 'Visual',
-      'Múltiple': 'Múltiple',
-      'Intelectual': 'Intelectual',
-      'Otro': 'Otro'
+      'FÃ­sica o motora':       'Motora',
+      'Mental o psicosocial':  'Psicosocial',
+      'Auditiva':              'Auditiva',
+      'Visual':                'Visual',
+      'MÃºltiple':              'MÃºltiple',
+      'Intelectual':           'Intelectual',
+      'Otro':                  'Otro'
     };
     return map[label] ?? label;
   }
 
   private formatPeriod(periodo: string): string {
     if (!periodo) return '';
-    const [year, month] = periodo.split('-');
+    const [, month] = periodo.split('-');
     const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
     return months[parseInt(month, 10) - 1] ?? periodo;
-  }
-
-  exportExcel(): void {
-    // Placeholder – integrar con ExcelExportService si se requiere
-    alert('Función de exportación a Excel próximamente disponible.');
   }
 }
 

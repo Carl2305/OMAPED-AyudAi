@@ -12,12 +12,15 @@ import {
   ProximasAcciones,
   AuditoriasPagedResponse
 } from '@core/models/audit/dashboard.interface';
+import { ApiResponse } from '@core/models/response/api-response-base.module';
+import { BeneficiaryListItem, PagedResponse } from '@core/models/beneficiary/beneficiary-list-item.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReportsAuditService {
   private readonly apiUrl = `${environment.apiUrl}/Dashboard`;
+  private readonly benefUrl = `${environment.apiUrl}/beneficiario`;
 
   constructor(private http: HttpClient) {}
 
@@ -82,6 +85,22 @@ export class ReportsAuditService {
     return firstValueFrom(
       this.http.get<DashboardApiResponse<AuditoriasPagedResponse>>(
         `${this.apiUrl}/auditorias`,
+        { params }
+      )
+    );
+  }
+
+  /** Lista paginada de beneficiarios para el reporte consolidado */
+  async getBeneficiariesPaged(
+    pageNumber: number = 1,
+    pageSize: number = 20
+  ): Promise<ApiResponse<PagedResponse<BeneficiaryListItem>>> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+    return firstValueFrom(
+      this.http.get<ApiResponse<PagedResponse<BeneficiaryListItem>>>(
+        `${this.benefUrl}/list`,
         { params }
       )
     );

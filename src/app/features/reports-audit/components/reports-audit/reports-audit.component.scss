@@ -49,12 +49,12 @@ $radius: 12px;
   }
 }
 
-// ── Botones de vista/acción ───────────────────────────────────────────────
-.btn-view {
+// ── Botones de tabs ───────────────────────────────────────────────────────
+.btn-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1.5px solid #d1d5db;
   border-radius: 8px;
   background: #fff;
@@ -70,24 +70,56 @@ $radius: 12px;
     background: #2563eb;
     border-color: #2563eb;
     color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,.25);
   }
 }
 
-.btn-excel {
+// ── Barra de acción de tab ────────────────────────────────────────────────
+.tab-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #374151;
+
+    svg { color: #6b7280; }
+  }
+}
+
+// ── Botones de exportación ────────────────────────────────────────────────
+.btn-export {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1.5px solid #d1d5db;
+  gap: 7px;
+  padding: 8px 16px;
   border-radius: 8px;
-  background: #fff;
-  color: #374151;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
+  border: 1.5px solid transparent;
   transition: all .18s;
 
-  &:hover { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+  &--pdf {
+    background: #fff;
+    border-color: #dc2626;
+    color: #dc2626;
+    &:hover { background: #dc2626; color: #fff; }
+  }
+
+  &--excel {
+    background: #fff;
+    border-color: #16a34a;
+    color: #16a34a;
+    &:hover { background: #16a34a; color: #fff; }
+  }
 }
 
 // ── KPI Cards ─────────────────────────────────────────────────────────────
@@ -317,10 +349,19 @@ $radius: 12px;
   color: #9ca3af;
 }
 
-// ── Fila inferior ─────────────────────────────────────────────────────────
+// ── Fila inferior (2 col) ─────────────────────────────────────────────────
 .ra-bottom-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+// ── 2 columnas ────────────────────────────────────────────────────────────
+.ra-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
 
   @media (max-width: 900px) { grid-template-columns: 1fr; }
@@ -337,7 +378,12 @@ $radius: 12px;
     font-size: 0.9375rem;
     font-weight: 600;
     color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
+
+  .info-card-icon { color: #6b7280; flex-shrink: 0; }
 }
 
 // ── Métricas del modelo ───────────────────────────────────────────────────
@@ -363,7 +409,16 @@ $radius: 12px;
     background: #2563eb;
     border-radius: 4px;
     transition: width .4s ease;
+
+    &--green { background: #22c55e; }
+    &--amber { background: #f59e0b; }
   }
+}
+
+.metric-divider {
+  height: 1px;
+  background: #f3f4f6;
+  margin: 12px 0;
 }
 
 // ── Actividad del sistema ─────────────────────────────────────────────────
@@ -380,6 +435,14 @@ $radius: 12px;
   strong { font-weight: 700; color: #111827; }
 }
 
+.activity-val {
+  font-weight: 700;
+  &--blue  { color: #2563eb; }
+  &--green { color: #16a34a; }
+  &--amber { color: #d97706; }
+  &--red   { color: #dc2626; }
+}
+
 // ── Próximas acciones ─────────────────────────────────────────────────────
 .action-list {
   list-style: none;
@@ -387,15 +450,16 @@ $radius: 12px;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .action-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   font-size: 0.8125rem;
   color: #374151;
+  line-height: 1.5;
 }
 
 .dot {
@@ -403,11 +467,118 @@ $radius: 12px;
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
-  margin-top: 3px;
+  margin-top: 4px;
 
   &-red   { background: #ef4444; }
   &-amber { background: #f59e0b; }
   &-blue  { background: #3b82f6; }
+}
+
+// ── Totalizados (reporte consolidado) ─────────────────────────────────────
+.totalizados-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 600px)  { grid-template-columns: 1fr; }
+}
+
+.total-card {
+  border-radius: $radius;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: $shadow-sm;
+  border-left: 4px solid transparent;
+  background: #fff;
+
+  &--all   { border-left-color: #2563eb; background: linear-gradient(135deg,#eff6ff,#dbeafe); }
+  &--alto  { border-left-color: #dc2626; background: linear-gradient(135deg,#fef2f2,#fee2e2); }
+  &--medio { border-left-color: #d97706; background: linear-gradient(135deg,#fffbeb,#fef3c7); }
+  &--bajo  { border-left-color: #16a34a; background: linear-gradient(135deg,#f0fdf4,#dcfce7); }
+}
+
+.total-icon {
+  margin-bottom: 4px;
+  opacity: .6;
+}
+
+.total-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #6b7280;
+}
+
+.total-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #111827;
+}
+
+.total-sub {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+// ── Tabla — extras ────────────────────────────────────────────────────────
+.ra-table-count {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+
+.doc-type {
+  display: inline-block;
+  background: #f3f4f6;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #374151;
+  margin-right: 4px;
+}
+
+.center-col { text-align: center; }
+
+.score-col {
+  font-family: monospace;
+  font-size: 0.8125rem;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.mx-auto { margin-left: auto; margin-right: auto; }
+
+// ── Print styles ──────────────────────────────────────────────────────────
+@media print {
+  .ra-header-card,
+  .tab-action-bar,
+  .ra-kpis,
+  .ra-main > ng-container > *:not(ng-container) { display: none !important; }
+
+  #visual-print { display: block !important; }
+
+  .ra-main {
+    padding: 0;
+    background: #fff;
+    gap: 12px;
+  }
+
+  .chart-card, .info-card {
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+    break-inside: avoid;
+  }
 }
 
 // ── Loading / Error ───────────────────────────────────────────────────────
