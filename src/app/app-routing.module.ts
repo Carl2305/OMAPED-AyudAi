@@ -67,10 +67,10 @@ export const routes: Routes = [
       {
         path: 'reports-audit',
         loadChildren: () => import('./features/reports-audit/reports-audit.module').then(m => m.ReportsAuditModule),
-        canActivate: [RoleGuard],
+        //canActivate: [RoleGuard],
         title: 'Reportes y Auditoría - AyudAi',
         data: {
-          roles: ['ADMIN', 'COORDINADOR', 'JEFE'],
+          //roles: ['ADMIN', 'COORDINADOR', 'JEFE'],
           breadcrumb: 'Reportes y Auditoría',
           //permissions: ['view_transactions'] //habilitar cuando se tenga el sistema de permisos
         },

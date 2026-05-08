@@ -1,0 +1,463 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+// ── Variables ─────────────────────────────────────────────────────────────
+$font: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+$shadow-md: 0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -1px rgba(0,0,0,.04);
+$radius: 12px;
+
+// ── Layout ────────────────────────────────────────────────────────────────
+.ra-main {
+  font-family: $font;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: #f3f4f6;
+  min-height: 100%;
+}
+
+// ── Header card ───────────────────────────────────────────────────────────
+.ra-header-card {
+  background: #fff;
+  border-radius: $radius;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: $shadow-sm;
+  border-left: 4px solid #2563eb;
+
+  .ra-header-left {
+    h2 {
+      margin: 0 0 4px;
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: #6b7280;
+    }
+  }
+
+  .ra-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+// ── Botones de vista/acción ───────────────────────────────────────────────
+.btn-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .18s;
+
+  &:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+
+  &.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+}
+
+.btn-excel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .18s;
+
+  &:hover { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+}
+
+// ── KPI Cards ─────────────────────────────────────────────────────────────
+.ra-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 600px)  { grid-template-columns: 1fr; }
+}
+
+.kpi-card {
+  border-radius: $radius;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  box-shadow: $shadow-md;
+
+  &.kpi-blue   { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+  &.kpi-red    { background: linear-gradient(135deg, #dc2626, #ef4444); }
+  &.kpi-amber  { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  &.kpi-green  { background: linear-gradient(135deg, #16a34a, #22c55e); }
+}
+
+.kpi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: .9;
+}
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-size: 0.75rem;
+  opacity: .85;
+}
+
+.kpi-icon svg { display: block; }
+
+// ── Gráficos ──────────────────────────────────────────────────────────────
+.ra-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.chart-card {
+  background: #fff;
+  border-radius: $radius;
+  padding: 20px 24px;
+  box-shadow: $shadow-sm;
+
+  &.chart-full { grid-column: 1 / -1; }
+
+  h3 {
+    margin: 0 0 16px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #111827;
+  }
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 260px;
+
+  &--tall { height: 220px; }
+
+  canvas { max-height: 100%; }
+}
+
+// ── Tabla ─────────────────────────────────────────────────────────────────
+.ra-table-card {
+  background: #fff;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+}
+
+.ra-table-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #111827;
+
+  svg { color: #6b7280; }
+}
+
+.ra-table-wrapper {
+  overflow-x: auto;
+}
+
+.ra-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+
+  thead tr {
+    background: #f9fafb;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 16px;
+    color: #374151;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover { background: #f9fafb; }
+
+  .id-col   { font-family: monospace; font-weight: 600; color: #2563eb; }
+  .name-col { font-weight: 500; color: #111827; }
+  .empty-row { text-align: center; color: #9ca3af; padding: 32px; }
+}
+
+// ── Badges de riesgo ──────────────────────────────────────────────────────
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+
+  &.badge-alto   { background: #fee2e2; color: #dc2626; }
+  &.badge-medio  { background: #fef9c3; color: #ca8a04; }
+  &.badge-bajo   { background: #dcfce7; color: #16a34a; }
+  &.badge-default { background: #f3f4f6; color: #6b7280; }
+}
+
+// ── Badges de estado ──────────────────────────────────────────────────────
+.estado-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+
+  &.estado-validado  { background: #dcfce7; color: #16a34a; }
+  &.estado-pendiente { background: #fef9c3; color: #ca8a04; }
+  &.estado-proceso   { background: #dbeafe; color: #2563eb; }
+  &.estado-default   { background: #f3f4f6; color: #6b7280; }
+}
+
+// ── Botón icono ───────────────────────────────────────────────────────────
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all .15s;
+
+  &:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+}
+
+// ── Paginación ────────────────────────────────────────────────────────────
+.ra-pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 20px;
+  border-top: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.pg-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all .15s;
+
+  &:hover:not(:disabled) { border-color: #2563eb; color: #2563eb; }
+  &.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  &:disabled { opacity: .4; cursor: default; }
+}
+
+.pg-info {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+// ── Fila inferior ─────────────────────────────────────────────────────────
+.ra-bottom-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.info-card {
+  background: #fff;
+  border-radius: $radius;
+  padding: 20px 24px;
+  box-shadow: $shadow-sm;
+
+  h4 {
+    margin: 0 0 16px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #111827;
+  }
+}
+
+// ── Métricas del modelo ───────────────────────────────────────────────────
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+}
+
+.metric-label { color: #374151; font-weight: 500; }
+.metric-val   { color: #111827; font-weight: 600; }
+
+.metric-bar {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  margin-bottom: 14px;
+  overflow: hidden;
+
+  &__fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+}
+
+// ── Actividad del sistema ─────────────────────────────────────────────────
+.activity-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.8125rem;
+  color: #374151;
+
+  &:last-child { border-bottom: none; }
+
+  strong { font-weight: 700; color: #111827; }
+}
+
+// ── Próximas acciones ─────────────────────────────────────────────────────
+.action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #374151;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+
+  &-red   { background: #ef4444; }
+  &-amber { background: #f59e0b; }
+  &-blue  { background: #3b82f6; }
+}
+
+// ── Loading / Error ───────────────────────────────────────────────────────
+.ra-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px;
+  color: #6b7280;
+  font-size: 0.9375rem;
+}
+
+.ra-error {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: $radius;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #dc2626;
+  font-size: 0.875rem;
+
+  button {
+    padding: 6px 14px;
+    border: 1px solid #dc2626;
+    border-radius: 6px;
+    background: #fff;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    transition: all .15s;
+
+    &:hover { background: #dc2626; color: #fff; }
+  }
+}
+
+// ── Spinner ───────────────────────────────────────────────────────────────
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+
+  &--sm { width: 20px; height: 20px; border-width: 2px; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

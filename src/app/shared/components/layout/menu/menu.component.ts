@@ -1,6 +1,7 @@
 import { NgFor, NgIf } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 
 interface SubMenuItem {
   title: string;
@@ -27,7 +28,8 @@ interface MenuData {
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss',
 })
-export class MenuComponent implements OnInit {
+export class MenuComponent implements OnInit, OnDestroy {
+  private routerSub!: Subscription;
   menuData: MenuData = {
     menu: [
       {
@@ -63,10 +65,40 @@ export class MenuComponent implements OnInit {
   constructor(private router: Router) {}
 
   ngOnInit(): void {
-    // Inicializar el estado expanded de los items
+    // Sincronizar con la URL actual al iniciar
+    this.syncActiveFromUrl(this.router.url);
+
+    // Escuchar cambios de ruta
+    this.routerSub = this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        this.syncActiveFromUrl((e as NavigationEnd).urlAfterRedirects);
+      });
+
     this.menuData.menu.forEach((item) => {
       item.expanded = false;
     });
+  }
+
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
+  }
+
+  private syncActiveFromUrl(url: string): void {
+    // Extrae el primer segmento: /classification-prioritization/... → 'classification-prioritization'
+    const segment = url.split('/').filter(Boolean)[0] ?? '';
+    // Busca si coincide con algún link del menú o submenú
+    for (const item of this.menuData.menu) {
+      if (item.link === segment || item.link === '/' + segment) {
+        this.activeMenuItem = item.link;
+        return;
+      }
+      if (item.submenu) {
+        const sub = item.submenu.find(s => s.link === segment || s.link === '/' + segment);
+        if (sub) { this.activeMenuItem = sub.link; return; }
+      }
+    }
+    this.activeMenuItem = url;
   }
 
   toggleMobileMenu(): void {
@@ -144,20 +176,15 @@ export class MenuComponent implements OnInit {
   }
 
   isActive(link: string): boolean {
-    return this.activeMenuItem === link;
+    const clean = (l: string) => l.replace(/^\//, '');
+    return clean(this.activeMenuItem) === clean(link);
   }
 
   isParentActive(item: MenuItem): boolean {
-    if (this.activeMenuItem === item.link) {
-      return true;
-    }
-
+    if (this.isActive(item.link)) return true;
     if (item.submenu) {
-      return item.submenu.some(
-        (subItem) => subItem.link === this.activeMenuItem
-      );
+      return item.submenu.some(sub => this.isActive(sub.link));
     }
-
     return false;
   }
 
