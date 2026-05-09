@@ -35,14 +35,11 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('radarChartCanvas') radarChartCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('visualContent')    visualContent!:    ElementRef<HTMLDivElement>;
 
-  // â”€â”€ Estado general â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   isLoading = true;
   errorMessage = '';
 
-  // â”€â”€ Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   dashboard: DashboardCompleto | null = null;
 
-  // â”€â”€ Beneficiarios (reporte consolidado) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   beneficiaries: BeneficiaryListItem[] = [];
   isLoadingBenef = false;
   benefPage = 1;
@@ -50,13 +47,11 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
   benefTotal = 0;
   benefTotalPages = 0;
 
-  // â”€â”€ GrÃ¡ficos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private barChart:   Chart | null = null;
   private pieChart:   Chart | null = null;
   private lineChart:  Chart | null = null;
   private radarChart: Chart | null = null;
 
-  // â”€â”€ Vista activa â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   activeView: 'visual' | 'consolidado' = 'visual';
 
   private isBrowser: boolean;
@@ -77,8 +72,6 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyCharts();
   }
-
-  // â”€â”€ Carga de datos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   async loadDashboard(): Promise<void> {
     this.isLoading = true;
@@ -115,8 +108,6 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // â”€â”€ PaginaciÃ³n beneficiarios â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
   goToBenefPage(page: number): void {
     if (page < 1 || page > this.benefTotalPages) return;
     this.loadBeneficiaries(page);
@@ -125,8 +116,6 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
   get benefPages(): number[] {
     return Array.from({ length: this.benefTotalPages }, (_, i) => i + 1);
   }
-
-  // â”€â”€ ConstrucciÃ³n de grÃ¡ficos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   private buildCharts(): void {
     if (!this.dashboard) return;
@@ -296,8 +285,6 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     this.radarChart = null;
   }
 
-  // â”€â”€ Cambio de tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
   setView(view: 'visual' | 'consolidado'): void {
     this.activeView = view;
     if (view === 'visual' && this.isBrowser) {
@@ -307,8 +294,6 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
       this.loadBeneficiaries(1);
     }
   }
-
-  // â”€â”€ Getters de KPIs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   get totalBeneficiarios(): number {
     return this.dashboard?.distribucionDiscapacidad.reduce((s, d) => s + d.cantidad, 0) ?? 0;
@@ -330,20 +315,14 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     return Math.round((this.dashboard?.kpIs.precision ?? 0) * 100);
   }
 
-  // â”€â”€ Totalizados (consolidado) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
   get totalAlto():  number { return this.riesgoAlto?.count  ?? 0; }
   get totalMedio(): number { return this.riesgoMedio?.count ?? 0; }
   get totalBajo():  number { return this.riesgoBajo?.count  ?? 0; }
-
-  // â”€â”€ Exportar PDF â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   exportPdf(): void {
     if (!this.isBrowser) return;
     window.print();
   }
-
-  // â”€â”€ Exportar Excel (hasta 500 registros) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   async exportExcel(): Promise<void> {
     let data = this.beneficiaries;
@@ -364,7 +343,7 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
       'Nivel de Riesgo':  b.nivelRiesgo,
       'Score Modelo':     b.scoreModelo.toFixed(4),
       'Rango Ingresos':   b.rangoIngresos,
-      'Servicios BÃ¡sicos': b.serviciosBasicos ?? '-'
+      'Servicios Básicos': b.serviciosBasicos ?? '-'
     }));
 
     const ws = XLSX.utils.json_to_sheet(wsData);
@@ -372,8 +351,6 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
     XLSX.utils.book_append_sheet(wb, ws, 'Beneficiarios');
     XLSX.writeFile(wb, `reporte-consolidado-${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
-
-  // â”€â”€ Helpers de estilo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   nivelRiesgoClass(nivel: string): string {
     const n = nivel?.toUpperCase();
