@@ -341,7 +341,7 @@ export class ReportsAuditComponent implements OnInit, AfterViewInit, OnDestroy {
       'Tipo Discapacidad': b.tipoDiscapacidad,
       'Edad':             b.edad,
       'Nivel de Riesgo':  b.nivelRiesgo,
-      'Score Modelo':     b.scoreModelo.toFixed(4),
+      'Score Modelo':     b.scoreModelo?.toFixed(4) ?? '-',
       'Rango Ingresos':   b.rangoIngresos,
       'Servicios Básicos': b.serviciosBasicos ?? '-'
     }));

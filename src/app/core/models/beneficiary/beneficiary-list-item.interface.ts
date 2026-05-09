@@ -7,7 +7,7 @@ export interface BeneficiaryListItem {
   serviciosBasicos: string | null;
   edad: number;
   nivelRiesgo: string;
-  scoreModelo: number;
+  scoreModelo: number | null;
   rangoIngresos: string;
 }
 
